@@ -1,1 +1,96 @@
 
+name: Создайте и опубликуйте APK-файл MOVIE STUDIO
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Сборка APK для Android
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Загрузка проекта
+        uses: actions/checkout@v4
+
+      - name: Установка Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Установка Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Установка Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Установка Android компонентов
+        run: |
+          yes | sdkmanager --licenses || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Подготовка файлов приложения
+        run: |
+          mkdir -p www
+          rsync -av \
+            --exclude='.git' \
+            --exclude='.github' \
+            --exclude='node_modules' \
+            --exclude='android' \
+            --exclude='www' \
+            --exclude='package.json' \
+            --exclude='package-lock.json' \
+            --exclude='capacitor.config.*' \
+            ./ www/
+
+          mkdir -p www/icons
+
+          for icon in icon-192.png icon-512.png icon-maskable-512.png; do
+            if [ -f "$icon" ]; then
+              cp "$icon" "www/icons/$icon"
+            fi
+          done
+
+          test -f www/index.html
+          test -f www/manifest.webmanifest
+
+      - name: Установка Capacitor
+        run: |
+          npm init -y
+          npm install @capacitor/core@7 @capacitor/android@7
+          npm install --save-dev @capacitor/cli@7
+
+      - name: Настройка приложения
+        run: |
+          cat > capacitor.config.json <<'EOF'
+          {
+            "appId": "com.watchtycoon.christmas",
+            "appName": "WATCH TYCOON",
+            "webDir": "www"
+          }
+          EOF
+
+      - name: Создание Android проекта
+        run: npx cap add android
+
+      - name: Подготовка Android
+        run: npx cap sync android
+
+      - name: Сборка APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew --no-daemon assembleDebug
+
+      - name: Публикация APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: WATCH-TYCOON-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
