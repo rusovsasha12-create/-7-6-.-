@@ -1,0 +1,6 @@
+Иконка WATCH TYCOON — обновлённая версия по последней картинке пользователя.
+Основной источник: branding/WATCH_TYCOON_ICON_USER_SOURCE.png
+Квадратная мастер-иконка: branding/WATCH_TYCOON_CHRISTMAS_ICON.png (1024x1024 PNG).
+Иконки для PWA: icons/icon-192.png, icons/icon-512.png, icons/icon-maskable-512.png.
+Иконка для iPhone: icons/apple-touch-icon.png.
+Иконки вкладки браузера: favicon.ico и icons/favicon-32.png.
